@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InventoBox - Mobil STEM Atölyeniz</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --color-primary: #0066FF;
+            --color-secondary: #FF6B00;
+            --color-supportive: #F2F2F2;
+            --color-accent: #00C2A8;
+            --color-dark-tone: #1A1A1A;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-supportive); /* Light gray background */
+            color: var(--color-dark-tone); /* Dark text color */
+            -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
+            -webkit-touch-callout: none; /* Disable callout on mobile */
+            -webkit-user-select: none; /* Disable text selection on mobile */
+            user-select: none;
+        }
+        
+        /* Enable text selection for content areas */
+        p, h1, h2, h3, h4, h5, h6, span, div {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        
+        /* Better touch targets for mobile */
+        button, a, input, textarea {
+            min-height: 44px; /* Apple's recommended minimum touch target size */
+            min-width: 44px;
+        }
+        
+        /* Improve button touch feedback */
+        button:active, a:active {
+            transform: scale(0.95);
+        }
+        
+        /* Smooth scrolling for mobile */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-primary);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: color-mix(in srgb, var(--color-primary) 80%, black 20%);
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1000; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            margin: auto;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            max-width: 600px; /* Increased max-width for policy modals */
+            text-align: center;
+            position: relative;
+        }
+        .modal-content.policy-content {
+            text-align: left; /* Align text left for policy content */
+        }
+
+
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--color-dark-tone);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Cart Modal Specifics */
+        #cartItemsContainer {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            background-color: color-mix(in srgb, var(--color-supportive) 50%, white 50%); /* Lighter supportive */
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md py-4 px-6 md:px-12 flex justify-between items-center sticky top-0 z-50 rounded-b-xl">
+        <div class="flex items-center">
+            <!-- Logo updated to link to #anasayfa and use the uploaded image -->
+            <a href="#anasayfa" class="flex items-center space-x-2 transform active:scale-95 transition duration-100">
+                <img src="http://googleusercontent.com/file_content/1" alt="InventoBox Logo" class="rounded-full w-10 h-10 object-cover">
+                <span class="text-2xl font-bold text-[var(--color-primary)]">InventoBox</span>
+            </a>
+        </div>
+        <nav class="hidden md:flex space-x-8">
+            <a href="#hakkimizda" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95">Hakkımızda</a>
+            <a href="#egitimler" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95">Eğitimler</a>
+            <a href="#kitler" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95">Kitler</a>
+            <a href="#project-generator" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95">Proje Fikri</a>
+            <a href="#iletisim" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95">İletişim</a>
+            <!-- Admin Panel link - initially hidden -->
+            <a href="#admin-panel" id="adminPanelLink" class="text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95 hidden">Yönetim Paneli</a>
+        </nav>
+        <div class="flex items-center space-x-4">
+            <!-- Search Icon -->
+            <button id="searchBtn" class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95 p-2 rounded-full">
+                <i class="fas fa-search text-xl"></i>
+            </button>
+            <!-- User/Auth Icon -->
+            <button id="authButton" class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95 p-2 rounded-full">
+                <i class="fas fa-user text-xl"></i>
+            </button>
+            <!-- Cart Icon -->
+            <button id="viewCartBtn" class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 transform active:scale-95 p-2 rounded-full relative">
+                <i class="fas fa-shopping-cart text-xl"></i>
+                <span id="cartItemCount" class="absolute -top-1 -right-1 bg-[var(--color-primary)] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+            </button>
+            <button id="mobileMenuBtn" class="md:hidden text-[var(--color-dark-tone)] focus:outline-none transform active:scale-95 transition duration-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50 transform -translate-x-full transition-transform duration-300">
+            <div class="bg-white h-full w-80 max-w-[80%] shadow-xl">
+                <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                    <span class="text-xl font-bold text-[var(--color-primary)]">InventoBox</span>
+                    <button id="closeMobileMenu" class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <nav class="p-6 space-y-4">
+                    <a href="#anasayfa" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">Ana Sayfa</a>
+                    <a href="#hakkimizda" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">Hakkımızda</a>
+                    <a href="#egitimler" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">Eğitimler</a>
+                    <a href="#kitler" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">Kitler</a>
+                    <a href="#project-generator" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">Proje Fikri</a>
+                    <a href="#iletisim" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100">İletişim</a>
+                    <a href="#admin-panel" id="mobileAdminLink" class="block text-lg text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 py-2 border-b border-gray-100 hidden">Yönetim Paneli</a>
+                </nav>
+                <div class="p-6 border-t border-gray-200">
+                    <div class="flex space-x-4 justify-center">
+                        <button class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 p-2">
+                            <i class="fas fa-search text-xl"></i>
+                        </button>
+                        <button class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 p-2">
+                            <i class="fas fa-user text-xl"></i>
+                        </button>
+                        <button class="text-[var(--color-dark-tone)] hover:text-[var(--color-primary)] transition duration-300 p-2 relative">
+                            <i class="fas fa-shopping-cart text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-[var(--color-primary)] text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="anasayfa" class="relative bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white py-16 md:py-20 lg:py-32 text-center overflow-hidden rounded-b-3xl shadow-xl">
+        <div class="container mx-auto px-4 md:px-6 relative z-10">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-4 md:mb-6 animate-fade-in-down">
+                Geleceğin Teknolojisiyle Tanışın: InventoBox
+            </h1>
+            <p class="text-lg sm:text-xl md:text-2xl mb-8 md:mb-10 opacity-90 animate-fade-in-up px-4">
+                Mobil STEM Atölyenizle Bilim, Teknoloji, Mühendislik ve Sanatı Keşfedin.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center">
+                <a href="#egitimler" class="bg-white text-[var(--color-primary)] px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:bg-gray-100 transition duration-300 shadow-lg transform hover:scale-105 active:scale-95 inline-block w-full sm:w-auto text-center">
+                    Eğitimlere Göz At
+                </a>
+                <a href="#kitler" class="bg-[var(--color-primary)] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-lg transform hover:scale-105 active:scale-95 inline-block w-full sm:w-auto text-center">
+                    Kitleri Keşfet
+                </a>
+            </div>
+        </div>
+        <!-- Background elements for visual appeal -->
+        <div class="absolute top-0 left-0 w-full h-full">
+            <div class="absolute w-64 h-64 bg-white opacity-10 rounded-full -top-16 -left-16 transform rotate-45"></div>
+            <div class="absolute w-96 h-96 bg-white opacity-10 rounded-full -bottom-32 -right-32 transform -rotate-30"></div>
+        </div>
+    </section>
+
+    <!-- Age Categories Section (New) -->
+    <section class="bg-[var(--color-supportive)] py-8 md:py-12 shadow-inner">
+        <div class="container mx-auto px-4 md:px-6 text-center">
+            <h3 class="text-2xl sm:text-3xl font-bold text-[var(--color-dark-tone)] mb-6 md:mb-8">Yaş Grubuna Göre Keşfet</h3>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-3 sm:gap-6">
+                <a href="#kitler" class="bg-[color-mix(in srgb, var(--color-primary) 10%, white 90%)] text-[var(--color-primary)] text-base sm:text-xl font-semibold px-4 sm:px-6 py-3 rounded-full hover:bg-[color-mix(in srgb, var(--color-primary) 20%, white 80%)] transition duration-300 transform active:scale-95 shadow-md text-center">
+                    3-6 Yaş
+                </a>
+                <a href="#kitler" class="bg-[color-mix(in srgb, var(--color-accent) 10%, white 90%)] text-[var(--color-accent)] text-base sm:text-xl font-semibold px-4 sm:px-6 py-3 rounded-full hover:bg-[color-mix(in srgb, var(--color-accent) 20%, white 80%)] transition duration-300 transform active:scale-95 shadow-md text-center">
+                    6-8 Yaş
+                </a>
+                <a href="#kitler" class="bg-[color-mix(in srgb, var(--color-secondary) 10%, white 90%)] text-[var(--color-secondary)] text-base sm:text-xl font-semibold px-4 sm:px-6 py-3 rounded-full hover:bg-[color-mix(in srgb, var(--color-secondary) 20%, white 80%)] transition duration-300 transform active:scale-95 shadow-md text-center">
+                    8-10 Yaş
+                </a>
+                <a href="#kitler" class="bg-[color-mix(in srgb, var(--color-primary) 10%, var(--color-secondary) 90%)] text-[var(--color-primary)] text-base sm:text-xl font-semibold px-4 sm:px-6 py-3 rounded-full hover:bg-[color-mix(in srgb, var(--color-primary) 20%, var(--color-secondary) 80%)] transition duration-300 transform active:scale-95 shadow-md text-center">
+                    +10 Yaş
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="hakkimizda" class="container mx-auto px-6 py-16 md:py-24">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="order-2 md:order-1">
+                <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-6">InventoBox Nedir?</h2>
+                <p class="text-lg text-[var(--color-dark-tone)] leading-relaxed mb-4">
+                    InventoBox, Türkiye'de gençleri STEM (Bilim, Teknoloji, Mühendislik, Matematik) alanlarına yönlendirmeyi amaçlayan mobil bir teknoloji ve üretim atölyesidir. Genellikle **modüler eğitim kutuları ve taşınabilir ekipmanlar içeren bir sistem** olarak farklı şehirlere veya okullara giderek öğrencilere teknolojiyle "yerinde ve uygulamalı" olarak dokunur. Bir nevi taşınabilir maker atölyesi diyebiliriz.
+                </p>
+                <h3 class="text-3xl font-bold text-[var(--color-dark-tone)] mb-4 mt-8">Amacı Nedir?</h3>
+                <ul class="list-disc list-inside text-lg text-[var(--color-dark-tone)] space-y-2">
+                    <li>Gençlere 21. yüzyıl becerileri kazandırmak.</li>
+                    <li>Tasarla, üret, dene, öğren felsefesini yaymak.</li>
+                    <li>Fırsat eşitliği sağlamak (her okulda fablab, maker lab olmayabilir).</li>
+                    <li>Bilim ve teknolojiyi "gözle görülür, elle tutulur" hale getirmek.</li>
+                    <li>Gençleri girişimciliğe, inovasyona ve ekip çalışmasına teşvik etmek.</li>
+                </ul>
+            </div>
+            <div class="order-1 md:order-2 flex justify-center items-center">
+                <img src="https://images.unsplash.com/photo-1522204523234-87295a782f06?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Çocukların teknolojiyle etkileşimi" class="rounded-2xl shadow-xl transform hover:scale-105 transition duration-300">
+            </div>
+        </div>
+    </section>
+
+    <!-- Why STEM Section (New) -->
+    <section class="bg-[color-mix(in srgb, var(--color-secondary) 5%, white 95%)] py-16 md:py-24 rounded-t-3xl shadow-inner">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12">Neden STEM Eğitimi?</h2>
+            <p class="text-lg text-[var(--color-dark-tone)] mb-10 max-w-3xl mx-auto">
+                Çocuğunuzun geleceğini STEM (Bilim, Teknoloji, Mühendislik, Matematik) öğreniminin en iyi ilkeleriyle başlatın.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <div class="p-6 bg-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <p class="text-6xl font-extrabold text-[var(--color-secondary)] mb-4">76%</p>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Ebeveynlerin, çocuklarını STEM ile ilgili mesleklere yapmasını isteme oranı</p>
+                </div>
+                <div class="p-6 bg-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <p class="text-6xl font-extrabold text-[var(--color-accent)] mb-4">85%</p>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Ebeveynlerin, çocuklarına yeni bir oyuncak alırken STEM oyuncakları araması oranı</p>
+                </div>
+                <div class="p-6 bg-white rounded-xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <p class="text-6xl font-extrabold text-[var(--color-primary)] mb-4">1.7X</p>
+                    <p class="text-lg text-[var(--color-dark-tone)]">STEM içeren işlere göre büyüme oranı</p>
+                </div>
+            </div>
+            <p class="text-sm text-[var(--color-dark-tone)] opacity-70 mt-10">
+                Kaynak: Survey of parents, The Toy Association, ABD
+            </p>
+        </div>
+    </section>
+
+    <!-- What's Inside Section -->
+    <section class="bg-[var(--color-supportive)] py-16 md:py-24 rounded-t-3xl shadow-inner">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12">İçinde Neler Var?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Category Card 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/0066FF/ffffff?text=3D" alt="3D Üretim İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">3D Üretim</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">3D yazıcılar, filamentler ile hayallerinizi gerçeğe dönüştürün.</p>
+                </div>
+                <!-- Category Card 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/FF6B00/ffffff?text=Elec" alt="Elektronik İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Elektronik/Mekatronik</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Arduino, Raspberry Pi, sensör kitleri ve lehim istasyonları.</p>
+                </div>
+                <!-- Category Card 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/00C2A8/ffffff?text=Code" alt="Yazılım İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Yazılım</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Kodlama için bilgisayarlar, ekranlar, klavye-fare setleri.</p>
+                </div>
+                <!-- Category Card 4 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/0066FF/ffffff?text=Robot" alt="Robotik İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Robotik</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Lego Mindstorms, mBot ve servo-motor kitleri ile robotik dünyası.</p>
+                </div>
+                <!-- Category Card 5 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/FF6B00/ffffff?text=Design" alt="Tasarım İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Tasarım</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Bilgisayar destekli çizim (CAD) programları ile yaratıcılık.</p>
+                </div>
+                <!-- Category Card 6 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300">
+                    <div class="flex justify-center mb-6">
+                        <img src="https://placehold.co/80x80/00C2A8/ffffff?text=Energy" alt="Enerji İkonu" class="rounded-full">
+                    </div>
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Enerji & Mekanik</h3>
+                    <p class="text-lg text-[var(--color-dark-tone)]">Güneş panelleri, mekanik parçalar ve motor setleri.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="egitimler" class="container mx-auto px-6 py-16 md:py-24">
+        <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12 text-center">Hangi Eğitimler Veriliyor?</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Education Card 1 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1581092917757-3f114c00078b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Arduino ile elektronik devreler yapan bir çocuk" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Arduino ile Temel Elektronik</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Elektronik dünyasına adım atın, kendi devrelerinizi tasarlayın.</p>
+            </div>
+            <!-- Education Card 2 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1581093589139-0d3f2b1d5a2d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="3D yazıcıda model basan bir öğrenci" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">3D Modelleme ve 3D Yazıcı Kullanımı</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Hayalinizdeki nesneleri tasarlayın ve gerçeğe dönüştürün.</p>
+            </div>
+            <!-- Education Card 3 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1535378917042-4d3f957269ae?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Robot inşa eden çocuklar" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Basit Robotik Uygulamalar</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Kendi robotlarınızı inşa edin ve hareket ettirin.</p>
+            </div>
+            <!-- Education Card 4 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Tablet üzerinde kodlama yapan bir çocuk" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Scratch veya Python ile Programlama</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Kodlama dünyasına adım atın, algoritmik düşünmeyi öğrenin.</p>
+            </div>
+            <!-- Education Card 5 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Robotik el ve devre kartı ile yapay zeka konsepti" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Yapay Zeka Temelleri</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Yapay zekanın temellerini kavrayın, geleceğin teknolojisine hazırlanın.</p>
+            </div>
+            <!-- Education Card 6 -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col items-center text-center">
+                <img src="https://images.unsplash.com/photo-1620885236687-0b1928a3f8b0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Güneş paneli ile deney yapan bir çocuk" class="rounded-full w-32 h-32 object-cover mb-6">
+                <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Enerji Üretimi Deneyleri</h3>
+                <p class="text-lg text-[var(--color-dark-tone)]">Güneş panelleriyle devre kurun, yenilenebilir enerjiyi keşfedin.</p>
+            </div>
+        </div>
+        <p class="text-center text-lg text-[var(--color-dark-tone)] opacity-90 mt-12">
+            Eğitimlerimiz genellikle uygulamalı ve proje tabanlıdır. "Yaparak öğrenme" esas alınır.
+        </p>
+    </section>
+
+    <!-- Featured Kits Section (New - Similar to Best Sellers) -->
+    <section class="bg-[var(--color-supportive)] py-16 md:py-24 rounded-b-3xl shadow-inner">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12">Öne Çıkan Kitler!</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Featured Product Card 1 (Example - could be dynamic) -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit1" data-product-name="Robotik Başlangıç Kiti" data-product-price="499">
+                    <img src="https://images.unsplash.com/photo-1511274483738-95713481230e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Robotik Başlangıç Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Robotik Başlangıç Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Kendi robotunuzu adım adım inşa edin ve programlayın. Tüm parçalar kutuda!</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">499 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Featured Product Card 2 (Example) -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit3" data-product-name="Kodlama Macerası Kiti" data-product-price="299">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Kodlama Macerası Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Kodlama Macerası Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Scratch ve Python ile kodlamanın eğlenceli dünyasına giriş yapın.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">299 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Featured Product Card 3 (Example) -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit5" data-product-name="Yapay Zeka Giriş Kiti" data-product-price="599">
+                    <img src="https://images.unsplash.com/photo-1516110833965-ee7c4581f149?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Yapay Zeka Giriş Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Yapay Zeka Giriş Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Yapay zekanın temel prensiplerini eğlenceli projelerle öğrenin.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">599 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <a href="#kitler" class="mt-12 inline-block bg-[var(--color-primary)] text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-lg transform active:scale-95">
+                Tüm Kitleri Gör
+            </a>
+        </div>
+    </section>
+
+    <!-- Kits Section (Original - now for all kits) -->
+    <section id="kitler" class="bg-[var(--color-supportive)] py-16 md:py-24 rounded-b-3xl shadow-inner">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12">Tüm STEM Kitlerimiz</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Product Card 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit1" data-product-name="Robotik Başlangıç Kiti" data-product-price="499">
+                    <img src="https://images.unsplash.com/photo-1511274483738-95713481230e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Robotik Başlangıç Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Robotik Başlangıç Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Kendi robotunuzu adım adım inşa edin ve programlayın. Tüm parçalar kutuda!</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">499 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Product Card 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit2" data-product-name="3D Yazıcı Tasarım Seti" data-product-price="349">
+                    <img src="https://images.unsplash.com/photo-1611797274092-d6021665e714?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="3D Yazıcı Tasarım Seti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">3D Yazıcı Tasarım Seti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Kendi 3D modellerinizi oluşturun ve hayata geçirin. Filament dahil!</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">349 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Product Card 3 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit3" data-product-name="Kodlama Macerası Kiti" data-product-price="299">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Kodlama Macerası Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Kodlama Macerası Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Scratch ve Python ile kodlamanın eğlenceli dünyasına giriş yapın.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">299 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Product Card 4 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit4" data-product-name="Elektronik Deney Kiti" data-product-price="249">
+                    <img src="https://images.unsplash.com/photo-1581093802319-e58728d8b9e6?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Elektronik Deney Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Elektronik Deney Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Temel elektronik bileşenlerle kendi devrelerinizi kurun ve test edin.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">249 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Product Card 5 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit5" data-product-name="Yapay Zeka Giriş Kiti" data-product-price="599">
+                    <img src="https://images.unsplash.com/photo-1516110833965-ee7c4581f149?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Yapay Zeka Giriş Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Yapay Zeka Giriş Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Yapay zekanın temel prensiplerini eğlenceli projelerle öğrenin.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">599 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+                <!-- Product Card 6 -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 flex flex-col" data-product-id="kit6" data-product-name="Güneş Enerjisi Deney Kiti" data-product-price="399">
+                    <img src="https://images.unsplash.com/photo-1620885236687-0b1928a3f8b0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Güneş Enerjisi Deney Kiti görseli" class="rounded-xl mb-4 w-full h-48 object-cover">
+                    <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2">Güneş Enerjisi Deney Kiti</h3>
+                    <p class="text-[var(--color-dark-tone)] opacity-80 mb-4 flex-grow">Yenilenebilir enerjinin gücünü keşfedin, kendi güneş panelinizi kurun.</p>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold text-[var(--color-primary)]">399 TL</span>
+                        <button class="add-to-cart-btn bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                            Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Idea Generator Section (Gemini API Integration) -->
+    <section id="project-generator" class="bg-[color-mix(in srgb, var(--color-secondary) 5%, white 95%)] py-12 md:py-16 lg:py-24 rounded-t-3xl shadow-inner">
+        <div class="container mx-auto px-4 md:px-6 text-center">
+            <h2 class="text-3xl sm:text-4xl font-bold text-[var(--color-dark-tone)] mb-8 md:mb-12">✨ Proje Fikri Üretici ✨</h2>
+            <p class="text-base sm:text-lg text-[var(--color-dark-tone)] opacity-90 mb-6 md:mb-8 max-w-2xl mx-auto px-4">
+                STEM alanında merak ettiğiniz bir konu veya elinizdeki bir kit hakkında proje fikirleri mi arıyorsunuz?
+                Aşağıya ilgi alanınızı veya kitinizin adını yazın, InventoBox'ın yapay zekası size özel fikirler üretsin!
+            </p>
+            <div class="max-w-3xl mx-auto bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-lg mx-4">
+                <textarea id="projectIdeaInput" rows="4" class="w-full p-3 sm:p-4 border border-gray-300 rounded-lg focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] text-base sm:text-lg mb-4 sm:mb-6" placeholder="Örn: Arduino ile akıllı ev projeleri, Robotik Başlangıç Kiti ile neler yapabilirim?"></textarea>
+                <button id="generateIdeaBtn" class="bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:from-blue-700 hover:to-orange-600 transition duration-300 shadow-lg transform active:scale-95 w-full sm:w-auto">
+                    ✨ Fikir Üret ✨
+                </button>
+                <div id="loadingIndicator" class="mt-6 sm:mt-8 text-[var(--color-primary)] text-base sm:text-lg font-medium hidden">
+                    Fikirler üretiliyor, lütfen bekleyiniz...
+                </div>
+                <div id="projectIdeasOutput" class="mt-8 sm:mt-12 text-left bg-[color-mix(in srgb, var(--color-supportive) 50%, white 50%)] p-4 sm:p-6 rounded-xl border border-gray-200 min-h-[150px] flex items-center justify-content-center text-[var(--color-dark-tone)] opacity-90 text-sm sm:text-base">
+                    Üretilen proje fikirleri burada görünecektir.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section (New) -->
+    <section class="bg-white py-16 md:py-24">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12">Blog Yazılarımıza Göz Atın!</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Blog Post Card 1 -->
+                <a href="#" class="block bg-white rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 group">
+                    <img src="https://images.unsplash.com/photo-1523240795601-0498cfa31607?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="STEM Ürünleri" class="rounded-t-2xl w-full h-48 object-cover">
+                    <div class="p-6 text-left">
+                        <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2 group-hover:text-[var(--color-primary)] transition duration-300">Kodlama Öğreten STEM Ürünleri</h3>
+                        <p class="text-[var(--color-dark-tone)] opacity-80 text-sm mb-4">9 Mart 2025 Perşembe</p>
+                        <p class="text-[var(--color-dark-tone)] opacity-90">Çocukların kodlama becerilerini geliştirecek en iyi STEM ürünlerini keşfedin.</p>
+                    </div>
+                </a>
+                <!-- Blog Post Card 2 -->
+                <a href="#" class="block bg-white rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 group">
+                    <img src="https://images.unsplash.com/photo-1518173946023-edb294970919?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Bilim Filmleri" class="rounded-t-2xl w-full h-48 object-cover">
+                    <div class="p-6 text-left">
+                        <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2 group-hover:text-[var(--color-primary)] transition duration-300">Çocuklara Bilimi Öğretecek 5 Film Önerisi</h3>
+                        <p class="text-[var(--color-dark-tone)] opacity-80 text-sm mb-4">9 Mart 2025 Perşembe</p>
+                        <p class="text-[var(--color-dark-tone)] opacity-90">Çocuklarınızın bilime olan ilgisini artıracak eğlenceli filmler.</p>
+                    </div>
+                </a>
+                <!-- Blog Post Card 3 -->
+                <a href="#" class="block bg-white rounded-2xl shadow-lg transform hover:scale-105 transition duration-300 group">
+                    <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="STEM Rehberi Öğretmenler İçin" class="rounded-t-2xl w-full h-48 object-cover">
+                    <div class="p-6 text-left">
+                        <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-2 group-hover:text-[var(--color-primary)] transition duration-300">Öğretmenler için 7 Adımda STEM Rehberi</h3>
+                        <p class="text-[var(--color-dark-tone)] opacity-80 text-sm mb-4">9 Mart 2025 Perşembe</p>
+                        <p class="text-[var(--color-dark-tone)] opacity-90">Öğretmenler için STEM eğitimini sınıfa entegre etme rehberi.</p>
+                    </div>
+                </a>
+            </div>
+            <a href="#" class="mt-12 inline-block bg-[var(--color-secondary)] text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-orange-600 transition duration-300 shadow-lg transform active:scale-95">
+                Tüm Yazıları Gör
+            </a>
+        </div>
+    </section>
+
+    <!-- Newsletter Subscription Section (Replaced Contact Section) -->
+    <section id="iletisim" class="bg-gradient-to-r from-[var(--color-secondary)] to-[var(--color-primary)] text-white py-16 md:py-20 lg:py-32 text-center rounded-t-3xl shadow-xl">
+        <div class="container mx-auto px-4 md:px-6">
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 md:mb-6">InventoBox Haber Bültenimize Abone Olun!</h2>
+            <p class="text-lg sm:text-xl md:text-2xl mb-8 md:mb-10 opacity-90 px-4">
+                Yeniliklerden, özel eğitimlerden ve yeni kitlerimizden ilk siz haberdar olun.
+            </p>
+            <div class="max-w-md mx-auto px-4">
+                <input type="email" id="newsletterEmail" placeholder="E-posta adresinizi girin" class="w-full p-3 sm:p-4 rounded-full text-[var(--color-dark-tone)] text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] shadow-md mb-4">
+                <button id="subscribeBtn" class="bg-white text-[var(--color-secondary)] px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:bg-gray-100 transition duration-300 shadow-lg transform active:scale-95 w-full sm:w-auto">
+                    Bültenimize Abone Ol
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Panel Section -->
+    <section id="admin-panel" class="container mx-auto px-6 py-16 md:py-24 hidden">
+        <h2 class="text-4xl font-bold text-[var(--color-dark-tone)] mb-12 text-center">Yönetim Paneli</h2>
+        <div class="bg-white p-8 rounded-2xl shadow-lg max-w-2xl mx-auto">
+            <p class="text-lg text-[var(--color-dark-tone)] opacity-90 mb-6">
+                Hoş geldiniz, Yönetici! Buradan site verilerini yönetebilirsiniz.
+            </p>
+            <h3 class="text-2xl font-semibold text-[var(--color-dark-tone)] mb-4">Bülten Aboneleri</h3>
+            <div id="newsletterSubscribersList" class="max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-4 bg-[color-mix(in srgb, var(--color-supportive) 50%, white 50%)]">
+                <p class="text-[var(--color-dark-tone)] opacity-70">Aboneler yükleniyor...</p>
+            </div>
+            <p class="text-sm text-[var(--color-dark-tone)] opacity-70 mt-4">
+                *Bu panel sadece demo amaçlıdır. Gerçek bir yönetim sistemi daha gelişmiş güvenlik ve işlevsellik gerektirir.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[var(--color-dark-tone)] text-white py-10 px-6 md:px-12 text-center rounded-t-xl">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8 text-left">
+                <!-- Column 1: Logo and Copyright -->
+                <div class="col-span-1 md:col-span-2">
+                    <a href="#anasayfa" class="flex items-center space-x-2 mb-4 transform active:scale-95 transition duration-100">
+                        <img src="http://googleusercontent.com/file_content/1" alt="InventoBox Logo" class="rounded-full w-10 h-10 object-cover">
+                        <span class="text-2xl font-bold text-[var(--color-primary)]">InventoBox</span>
+                    </a>
+                    <p class="text-gray-400 text-sm">&copy; 2025 InventoBox. Tüm Hakları Saklıdır.</p>
+                </div>
+
+                <!-- Column 2: Faydalı Linkler -->
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-4">Faydalı Linkler</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#hakkimizda" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Hakkımızda</a></li>
+                        <li><a href="#egitimler" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Eğitimler</a></li>
+                        <li><a href="#kitler" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Kitler</a></li>
+                        <li><a href="#project-generator" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Proje Fikri</a></li>
+                        <li><a href="#iletisim" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">İletişim</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95" onclick="openModal('loginModal'); return false;">Giriş Yap / Kaydol</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Müşteri Destek -->
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-4">Müşteri Destek</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Sıkça Sorulan Sorular</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">İptal ve İade</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95">Kargo Takibi</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: İletişim Bilgileri -->
+                <div>
+                    <h3 class="text-xl font-semibold text-white mb-4">İletişim</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> Örnek Mah. Örnek Cad. No: 123, İstanbul, Türkiye</li>
+                        <li><i class="fas fa-phone mr-2"></i> +90 546 621 1950</li>
+                        <li><i class="fas fa-envelope mr-2"></i> info@inventobox.com</li>
+                        <li><i class="fas fa-clock mr-2"></i> Hafta İçi: 09:00 - 18:00</li>
+                    </ul>
+                    <div class="flex space-x-4 mt-4 justify-start">
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95"><i class="fab fa-facebook-f text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="https://www.instagram.com/furkan.kktss/" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95"><i class="fab fa-instagram text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300 transform active:scale-95"><i class="fab fa-linkedin-in text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <div class="mb-4 md:mb-0">
+                    <a href="#" class="hover:text-white transition duration-300 transform active:scale-95" onclick="openModal('privacyPolicyModal'); return false;">Gizlilik Politikası</a>
+                    <span class="mx-2">|</span>
+                    <a href="#" class="hover:text-white transition duration-300 transform active:scale-95" onclick="openModal('termsOfUseModal'); return false;">Kullanım Koşulları</a>
+                </div>
+                <div class="flex space-x-3">
+                    <img src="https://placehold.co/40x25/0066FF/ffffff?text=VISA" alt="Visa" class="rounded-md">
+                    <img src="https://placehold.co/40x25/FF6B00/ffffff?text=MC" alt="Mastercard" class="rounded-md">
+                    <img src="https://placehold.co/40x25/00C2A8/ffffff?text=AMEX" alt="American Express" class="rounded-md">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal for Add to Cart Confirmation -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('cartModal')">&times;</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-[var(--color-accent)] mx-auto mb-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <h3 class="text-2xl font-semibold mb-2 text-[var(--color-dark-tone)]">Ürün Sepete Eklendi!</h3>
+            <p id="modalProductName" class="text-lg text-[var(--color-dark-tone)] opacity-90 mb-6"></p>
+            <button onclick="closeModal('cartModal')" class="bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                Tamam
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for Cart View and Checkout -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content !max-w-xl">
+            <span class="close-button" onclick="closeModal('checkoutModal')">&times;</span>
+            <h3 class="text-3xl font-bold mb-6 text-[var(--color-dark-tone)]">Sepetiniz</h3>
+            <div id="cartItemsContainer" class="text-[var(--color-dark-tone)] opacity-90">
+                <!-- Cart items will be rendered here -->
+                <p class="text-center text-[var(--color-dark-tone)] opacity-70">Sepetiniz boş.</p>
+            </div>
+            <div class="flex justify-between items-center mt-6 py-4 border-t border-gray-200">
+                <span class="text-2xl font-bold text-[var(--color-dark-tone)]">Toplam: <span id="cartTotalPrice">0 TL</span></span>
+                <button id="proceedToCheckoutBtn" class="bg-[var(--color-accent)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-teal-500 transition duration-300 shadow-md transform active:scale-95">
+                    Ödeme Yap
+                </button>
+            </div>
+            <p class="text-sm text-[var(--color-dark-tone)] opacity-70 mt-4">
+                *Bu bir demo sepetidir. Gerçek ödeme işlemleri için bir ödeme altyapısı entegrasyonu gereklidir.
+            </p>
+        </div>
+    </div>
+
+    <!-- Modal for Newsletter Subscription Confirmation -->
+    <div id="newsletterModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('newsletterModal')">&times;</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-[var(--color-accent)] mx-auto mb-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            <h3 class="text-2xl font-semibold mb-2 text-[var(--color-dark-tone)]">Abone Oldunuz!</h3>
+            <p class="text-lg text-[var(--color-dark-tone)] opacity-90 mb-6">InventoBox haber bültenimize başarıyla abone oldunuz. Yeniliklerden ilk siz haberdar olacaksınız!</p>
+            <button onclick="closeModal('newsletterModal')" class="bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                Tamam
+            </button>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('loginModal')">&times;</span>
+            <h3 id="authModalTitle" class="text-3xl font-bold mb-6 text-[var(--color-dark-tone)]">Giriş Yap</h3>
+            <input type="email" id="authEmail" placeholder="E-posta" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] text-lg mb-4">
+            <input type="password" id="authPassword" placeholder="Şifre" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)] text-lg mb-6">
+            <button id="authSubmitBtn" class="bg-[var(--color-secondary)] text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-orange-600 transition duration-300 shadow-md transform active:scale-95 mb-4">
+                Giriş Yap
+            </button>
+            <p class="text-[var(--color-dark-tone)] opacity-90">
+                Hesabınız yok mu? <a href="#" id="toggleAuthMode" class="text-[var(--color-primary)] hover:underline">Şimdi Kaydol</a>
+            </p>
+            <p id="authError" class="text-red-500 mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div id="privacyPolicyModal" class="modal">
+        <div class="modal-content policy-content">
+            <span class="close-button" onclick="closeModal('privacyPolicyModal')">&times;</span>
+            <h3 class="text-3xl font-bold mb-6 text-[var(--color-dark-tone)]">Gizlilik Politikası</h3>
+            <div class="text-[var(--color-dark-tone)] opacity-90 text-left space-y-4">
+                <p>
+                    Bu Gizlilik Politikası, InventoBox'ın web sitesini ziyaret ettiğinizde veya hizmetlerimizi kullandığınızda kişisel bilgilerinizin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar.
+                </p>
+                <p>
+                    <strong>Topladığımız Bilgiler:</strong> Web sitemizi ziyaret ettiğinizde, IP adresiniz, tarayıcı türünüz, ziyaret süreniz ve ziyaret ettiğiniz sayfalar gibi otomatik olarak belirli bilgiler toplanabilir. Ayrıca, kayıt olduğunuzda, bültenimize abone olduğunuzda veya alışveriş yaptığınızda adınız, e-posta adresiniz ve ödeme bilgileriniz gibi kişisel bilgileri de toplarız.
+                </p>
+                <p>
+                    <strong>Bilgilerin Kullanımı:</strong> Topladığımız bilgileri hizmetlerimizi sunmak, siparişlerinizi işlemek, müşteri desteği sağlamak, web sitesi deneyiminizi kişiselleştirmek ve size pazarlama iletişimi göndermek için kullanırız.
+                </p>
+                <p>
+                    <strong>Bilgilerin Paylaşımı:</strong> Kişisel bilgilerinizi üçüncü taraflarla, yasal gereklilikler dışında veya hizmetlerimizi sağlamak için gerekli olan durumlar dışında (örneğin, ödeme işlemcileri) paylaşmayız. Verilerinizi korumak için uygun güvenlik önlemleri alıyoruz.
+                </p>
+                <p>
+                    <strong>Çerezler:</strong> Web sitemiz, deneyiminizi iyileştirmek için çerezleri kullanır. Çerezleri tarayıcı ayarlarınızdan yönetebilirsiniz.
+                </p>
+                <p>
+                    <strong>Haklarınız:</strong> Kişisel verilerinize erişme, düzeltme, silme veya işlemeyi kısıtlama hakkına sahipsiniz. Bu haklarınızı kullanmak için bizimle iletişime geçebilirsiniz.
+                </p>
+                <p>
+                    <strong>Değişiklikler:</strong> Bu Gizlilik Politikası zaman zaman güncellenebilir. Güncellemeler bu sayfada yayınlanacaktır.
+                </p>
+                <p>
+                    Herhangi bir sorunuz varsa, lütfen bizimle iletişime geçmekten çekinmeyin.
+                </p>
+            </div>
+            <button onclick="closeModal('privacyPolicyModal')" class="mt-8 bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <!-- Terms of Use Modal -->
+    <div id="termsOfUseModal" class="modal">
+        <div class="modal-content policy-content">
+            <span class="close-button" onclick="closeModal('termsOfUseModal')">&times;</span>
+            <h3 class="text-3xl font-bold mb-6 text-[var(--color-dark-tone)]">Kullanım Koşulları</h3>
+            <div class="text-[var(--color-dark-tone)] opacity-90 text-left space-y-4">
+                <p>
+                    Bu Kullanım Koşulları, InventoBox web sitesini ve hizmetlerini kullanımınızı düzenler. Web sitemizi kullanarak bu koşulları kabul etmiş sayılırsınız.
+                </p>
+                <p>
+                    <strong>Hizmetlerin Kullanımı:</strong> Web sitemizi ve hizmetlerimizi yalnızca yasal amaçlar için ve bu koşullara uygun olarak kullanmayı kabul edersiniz. Herhangi bir yasa dışı veya yetkisiz kullanım yasaktır.
+                </p>
+                <p>
+                    <strong>Fikri Mülkiyet:</strong> Web sitesindeki tüm içerik (metinler, grafikler, logolar, görseller vb.) InventoBox'a veya lisans verenlerine aittir ve telif hakkı yasalarıyla korunmaktadır. İçeriği izinsiz kopyalayamaz, çoğaltamaz veya dağıtamazsınız.
+                </p>
+                <p>
+                    <strong>Kullanıcı Hesapları:</strong> Bir hesap oluşturduğunuzda, hesap bilgilerinizin gizliliğini korumaktan ve hesabınız altında gerçekleşen tüm faaliyetlerden siz sorumlusunuz.
+                </p>
+                <p>
+                    <strong>Sorumluluk Reddi:</strong> Web sitemiz "olduğu gibi" ve "mevcut olduğu şekilde" sunulmaktadır. InventoBox, web sitesinin kesintisiz, hatasız veya güvenli olacağına dair herhangi bir garanti vermez.
+                </p>
+                <p>
+                    <strong>Sorumluluğun Sınırlandırılması:</strong> InventoBox, web sitesinin kullanımından veya kullanılamamasından kaynaklanan hiçbir doğrudan, dolaylı, arızi veya sonuç olarak ortaya çıkan zararlardan sorumlu tutulamaz.
+                </p>
+                <p>
+                    <strong>Değişiklikler:</strong> Bu Kullanım Koşullarını herhangi bir zamanda değiştirme hakkını saklı tutarız. Değişiklikler web sitesinde yayınlandığında yürürlüğe girer.
+                </p>
+                <p>
+                    Bu koşullar hakkında herhangi bir sorunuz varsa, lütfen bizimle iletişime geçin.
+                </p>
+            </div>
+            <button onclick="closeModal('termsOfUseModal')" class="mt-8 bg-[var(--color-primary)] text-white px-6 py-3 rounded-full text-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md transform active:scale-95">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, onSnapshot, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration (Provided by Canvas Environment)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth, currentUserId = null;
+        let isAuthReady = false; // Flag to ensure Firestore operations run after auth
+        let currentUserRole = 'user'; // Default role
+
+        // DOM Elements
+        const authButton = document.getElementById('authButton');
+        const searchBtn = document.getElementById('searchBtn'); // New search button
+        const loginModal = document.getElementById('loginModal');
+        const authModalTitle = document.getElementById('authModalTitle');
+        const authEmailInput = document.getElementById('authEmail');
+        const authPasswordInput = document.getElementById('authPassword');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+        const toggleAuthModeLink = document.getElementById('toggleAuthMode');
+        const authErrorDisplay = document.getElementById('authError');
+        const adminPanelLink = document.getElementById('adminPanelLink');
+        const adminPanelSection = document.getElementById('admin-panel');
+        const newsletterSubscribersList = document.getElementById('newsletterSubscribersList');
+
+        let isLoginMode = true; // true for login, false for register
+
+        // --- Firebase Initialization and Authentication ---
+        async function initializeFirebase() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        console.log("Firebase Authenticated. User ID:", currentUserId);
+                        // Fetch user role
+                        await fetchUserRole(currentUserId);
+                        updateAuthButton(user);
+                        isAuthReady = true;
+                        loadCartFromFirestore(); // Load cart after auth and role are ready
+                        loadAdminPanelData(); // Load admin data if applicable
+                    } else {
+                        currentUserId = null;
+                        currentUserRole = 'user'; // Reset role
+                        console.log("Firebase not authenticated. Signing in anonymously...");
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                        updateAuthButton(null); // Update button to "Giriş Yap"
+                        adminPanelLink.classList.add('hidden'); // Hide admin link
+                        adminPanelSection.classList.add('hidden'); // Hide admin panel content
+                        isAuthReady = true; // Mark ready after anonymous sign-in too
+                        loadCartFromFirestore(); // Load anonymous cart
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase başlatılırken hata oluştu:", error);
+                authErrorDisplay.textContent = "Uygulama başlatılırken bir hata oluştu.";
+                authErrorDisplay.classList.remove('hidden');
+            }
+        }
+
+        initializeFirebase();
+
+        // Fetch user role from Firestore
+        async function fetchUserRole(uid) {
+            try {
+                const userProfileRef = doc(db, `artifacts/${appId}/users/${uid}/profile/userProfile`);
+                const docSnap = await getDoc(userProfileRef);
+                if (docSnap.exists()) {
+                    currentUserRole = docSnap.data().role || 'user';
+                } else {
+                    // If profile doesn't exist, create it with default 'user' role
+                    await setDoc(userProfileRef, { email: auth.currentUser.email, role: 'user', createdAt: new Date() });
+                    currentUserRole = 'user';
+                }
+                updateAdminPanelVisibility();
+            } catch (error) {
+                console.error("Kullanıcı rolü çekilirken hata oluştu:", error);
+                currentUserRole = 'user'; // Default to user on error
+                updateAdminPanelVisibility();
+            }
+        }
+
+        // Update Auth button text and visibility
+        function updateAuthButton(user) {
+            const authIcon = authButton.querySelector('i');
+            if (user) {
+                authIcon.classList.remove('fa-user');
+                authIcon.classList.add('fa-sign-out-alt'); // Change icon to logout
+                authButton.onclick = handleLogout;
+                authButton.title = "Çıkış Yap"; // Add tooltip
+            } else {
+                authIcon.classList.remove('fa-sign-out-alt');
+                authIcon.classList.add('fa-user'); // Change icon to user
+                authButton.onclick = () => openModal('loginModal');
+                authButton.title = "Giriş Yap / Kaydol"; // Add tooltip
+            }
+        }
+
+        // Show/hide admin panel link based on role
+        function updateAdminPanelVisibility() {
+            if (currentUserRole === 'admin') {
+                adminPanelLink.classList.remove('hidden');
+            } else {
+                adminPanelLink.classList.add('hidden');
+                adminPanelSection.classList.add('hidden'); // Hide admin panel content if not admin
+            }
+        }
+
+        // --- Authentication Handlers ---
+        async function handleLogin() {
+            const email = authEmailInput.value;
+            const password = authPasswordInput.value;
+            authErrorDisplay.classList.add('hidden'); // Hide previous errors
+
+            if (!email || !password) {
+                authErrorDisplay.textContent = "Lütfen e-posta ve şifre girin.";
+                authErrorDisplay.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                closeModal('loginModal');
+            } catch (error) {
+                console.error("Giriş hatası:", error);
+                let errorMessage = "Giriş başarısız oldu. Lütfen e-posta ve şifrenizi kontrol edin.";
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    errorMessage = "Geçersiz e-posta veya şifre.";
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = "Geçersiz e-posta formatı.";
+                }
+                authErrorDisplay.textContent = errorMessage;
+                authErrorDisplay.classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister() {
+            const email = authEmailInput.value;
+            const password = authPasswordInput.value;
+            authErrorDisplay.classList.add('hidden'); // Hide previous errors
+
+            if (!email || !password) {
+                authErrorDisplay.textContent = "Lütfen e-posta ve şifre girin.";
+                authErrorDisplay.classList.remove('hidden');
+                return;
+            }
+            if (password.length < 6) {
+                authErrorDisplay.textContent = "Şifre en az 6 karakter olmalıdır.";
+                authErrorDisplay.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                // Create user profile in Firestore with default 'user' role
+                const userProfileRef = doc(db, `artifacts/${appId}/users/${userCredential.user.uid}/profile/userProfile`);
+                await setDoc(userProfileRef, { email: email, role: 'user', createdAt: new Date() });
+                closeModal('loginModal');
+                alert('Kaydınız başarıyla oluşturuldu! Giriş yapabilirsiniz.');
+            } catch (error) {
+                console.error("Kayıt hatası:", error);
+                let errorMessage = "Kayıt başarısız oldu.";
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = "Bu e-posta adresi zaten kullanımda.";
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = "Geçersiz e-posta formatı.";
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = "Şifre çok zayıf. En az 6 karakter olmalıdır.";
+                }
+                authErrorDisplay.textContent = errorMessage;
+                authErrorDisplay.classList.remove('hidden');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await signOut(auth);
+                console.log("Kullanıcı çıkış yaptı.");
+                // onAuthStateChanged will handle UI updates
+            } catch (error) {
+                console.error("Çıkış hatası:", error);
+                alert("Çıkış yapılırken bir hata oluştu.");
+            }
+        }
+
+        // Toggle between Login and Register modes
+        toggleAuthModeLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+            authModalTitle.textContent = isLoginMode ? "Giriş Yap" : "Kaydol";
+            authSubmitBtn.textContent = isLoginMode ? "Giriş Yap" : "Kaydol";
+            toggleAuthModeLink.textContent = isLoginMode ? "Şimdi Kaydol" : "Zaten hesabınız var mı? Giriş Yap";
+            authErrorDisplay.classList.add('hidden'); // Clear errors when toggling
+            authEmailInput.value = ''; // Clear inputs
+            authPasswordInput.value = '';
+        });
+
+        authSubmitBtn.addEventListener('click', () => {
+            if (isLoginMode) {
+                handleLogin();
+            } else {
+                handleRegister();
+            }
+        });
+
+        // --- General Modal Functions ---
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            // Clear auth form fields and errors when closing login modal
+            if (modalId === 'loginModal') {
+                authEmailInput.value = '';
+                authPasswordInput.value = '';
+                authErrorDisplay.classList.add('hidden');
+                isLoginMode = true; // Reset to login mode for next open
+                authModalTitle.textContent = "Giriş Yap";
+                authSubmitBtn.textContent = "Giriş Yap";
+                toggleAuthModeLink.textContent = "Şimdi Kaydol";
+            }
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modals = ['cartModal', 'checkoutModal', 'newsletterModal', 'loginModal', 'privacyPolicyModal', 'termsOfUseModal'];
+            modals.forEach(modalId => {
+                if (event.target == document.getElementById(modalId)) {
+                    closeModal(modalId);
+                }
+            });
+        }
+
+        // --- Cart Functionality (Integrated with Firestore) ---
+        let cart = []; // Local cart array, kept in sync with Firestore
+        const cartItemCountSpan = document.getElementById('cartItemCount');
+        const cartModal = document.getElementById('cartModal');
+        const modalProductName = document.getElementById('modalProductName');
+        const checkoutModal = document.getElementById('checkoutModal');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalPriceSpan = document.getElementById('cartTotalPrice');
+        const viewCartBtn = document.getElementById('viewCartBtn');
+        const proceedToCheckoutBtn = document.getElementById('proceedToCheckoutBtn');
+
+        // Function to update local cart from Firestore
+        function loadCartFromFirestore() {
+            if (!isAuthReady || !currentUserId) {
+                console.warn("Firestore'dan sepet yüklenemedi: Kimlik doğrulama hazır değil veya kullanıcı ID'si yok.");
+                return;
+            }
+            // Path: /artifacts/{appId}/users/{userId}/cartItems
+            const cartCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/cartItems`);
+
+            onSnapshot(cartCollectionRef, (snapshot) => {
+                cart = []; // Clear local cart
+                snapshot.forEach((doc) => {
+                    cart.push({ id: doc.id, ...doc.data() }); // Add Firestore document ID as local item ID
+                });
+                updateCartCount();
+                renderCartItems(); // Re-render cart modal if open
+                console.log("Sepet Firestore'dan güncellendi:", cart);
+            }, (error) => {
+                console.error("Sepet verileri çekilirken hata oluştu:", error);
+            });
+        }
+
+        // Function to update cart item count in header
+        function updateCartCount() {
+            cartItemCountSpan.textContent = cart.length;
+            if (cart.length > 0) {
+                cartItemCountSpan.classList.remove('hidden');
+            } else {
+                cartItemCountSpan.classList.add('hidden');
+            }
+        }
+
+        // Function to render cart items in the checkout modal
+        function renderCartItems() {
+            cartItemsContainer.innerHTML = ''; // Clear previous items
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="text-center text-[var(--color-dark-tone)] opacity-70">Sepetiniz boş.</p>';
+            } else {
+                cart.forEach((item) => {
+                    const itemElement = document.createElement('div');
+                    itemElement.classList.add('cart-item');
+                    itemElement.innerHTML = `
+                        <span>${item.name}</span>
+                        <div class="flex items-center space-x-2">
+                            <span>${item.price} TL</span>
+                            <button class="text-red-500 hover:text-red-700 font-bold transform active:scale-95" onclick="removeFromCartFirestore('${item.id}')">X</button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(itemElement);
+                    totalPrice += item.price;
+                });
+            }
+            cartTotalPriceSpan.textContent = `${totalPrice} TL`;
+        }
+
+        // Add item to Firestore cart
+        async function addToCartFirestore(product) {
+            if (!isAuthReady || !currentUserId) {
+                console.error("Ürün sepete eklenemedi: Kimlik doğrulama hazır değil veya kullanıcı ID'si yok.");
+                alert("Ürün sepete eklenemedi. Lütfen giriş yapın veya anonim olarak devam edin.");
+                return;
+            }
+            try {
+                // Path: /artifacts/{appId}/users/${currentUserId}/cartItems
+                await setDoc(doc(collection(db, `artifacts/${appId}/users/${currentUserId}/cartItems`)), {
+                    productId: product.id,
+                    name: product.name,
+                    price: product.price,
+                    addedAt: new Date() // Timestamp for when it was added
+                });
+                modalProductName.textContent = `${product.name} sepetinize başarıyla eklendi.`;
+                openModal('cartModal');
+            } catch (error) {
+                console.error("Ürün Firestore'a eklenirken hata oluştu:", error);
+                alert("Ürün sepete eklenirken bir hata oluştu. Lütfen tekrar deneyin.");
+            }
+        }
+
+        // Remove item from Firestore cart
+        async function removeFromCartFirestore(docId) {
+            if (!isAuthReady || !currentUserId) {
+                console.error("Ürün sepetten silinemedi: Kimlik doğrulama hazır değil veya kullanıcı ID'si yok.");
+                return;
+            }
+            try {
+                // Path: /artifacts/${appId}/users/${currentUserId}/cartItems/${docId}
+                await deleteDoc(doc(db, `artifacts/${appId}/users/${currentUserId}/cartItems`, docId));
+                console.log("Ürün sepetten silindi:", docId);
+            } catch (error) {
+                console.error("Ürün Firestore'dan silinirken hata oluştu:", error);
+                alert("Ürün sepetten silinirken bir hata oluştu. Lütfen tekrar deneyin.");
+            }
+        }
+
+        // Clear all items from Firestore cart (on checkout)
+        async function clearCartFirestore() {
+            if (!isAuthReady || !currentUserId) {
+                console.error("Sepet temizlenemedi: Kimlik doğrulama hazır değil veya kullanıcı ID'si yok.");
+                return;
+            }
+            try {
+                // Path: /artifacts/${appId}/users/${currentUserId}/cartItems
+                const cartCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/cartItems`);
+                const snapshot = await getDocs(cartCollectionRef); // Get all docs in the cart
+
+                const batch = db.batch(); // Use a batch write for multiple deletions
+                snapshot.docs.forEach((doc) => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit(); // Commit all deletions
+                console.log("Sepet başarıyla temizlendi.");
+            } catch (error) {
+                console.error("Sepet temizlenirken hata oluştu:", error);
+                alert("Sepet temizlenirken bir hata oluştu. Lütfen tekrar deneyin.");
+            }
+        }
+
+        // Event listener for Add to Cart buttons
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const productCard = this.closest('[data-product-id]');
+                const product = {
+                    id: productCard.dataset.productId,
+                    name: productCard.dataset.productName,
+                    price: parseFloat(productCard.dataset.productPrice)
+                };
+                addToCartFirestore(product); // Call Firestore function
+            });
+        });
+
+        // Event listener for View Cart button in header
+        viewCartBtn.addEventListener('click', () => {
+            renderCartItems(); // Render current local cart (synced by onSnapshot)
+            openModal('checkoutModal');
+        });
+
+        // Placeholder for actual checkout process
+        proceedToCheckoutBtn.addEventListener('click', async () => {
+            if (cart.length === 0) {
+                alert('Sepetiniz boş. Lütfen önce ürün ekleyin.');
+                return;
+            }
+            alert('Ödeme sayfasına yönlendiriliyorsunuz! (Bu bir demo işlemidir.)');
+            await clearCartFirestore(); // Clear cart in Firestore after "checkout"
+            closeModal('checkoutModal');
+        });
+
+        // --- Gemini API Integration for Project Idea Generator ---
+        const projectIdeaInput = document.getElementById('projectIdeaInput');
+        const generateIdeaBtn = document.getElementById('generateIdeaBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const projectIdeasOutput = document.getElementById('projectIdeasOutput');
+
+        generateIdeaBtn.addEventListener('click', async () => {
+            const promptText = projectIdeaInput.value.trim();
+            if (!promptText) {
+                projectIdeasOutput.innerHTML = '<p class="text-red-500">Lütfen bir ilgi alanı veya kit adı girin.</p>';
+                return;
+            }
+
+            loadingIndicator.classList.remove('hidden');
+            generateIdeaBtn.disabled = true;
+            projectIdeasOutput.innerHTML = ''; // Clear previous results
+
+            let chatHistory = [];
+            chatHistory.push({ role: "user", parts: [{ text: `STEM alanında veya verilen kit ile ilgili proje fikirleri üret. Fikirleri maddeler halinde, kısa ve öz olarak sun. Her fikrin başında bir emoji olsun. Konu veya kit: "${promptText}"` }] });
+            const payload = { contents: chatHistory };
+            const apiKey = ""; // If you want to use models other than gemini-2.5-flash-preview-05-20 or imagen-3.0-generate-002, provide an API key here. Otherwise, leave this as-is.
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            let retries = 0;
+            const maxRetries = 5;
+            let delay = 1000; // 1 second
+
+            while (retries < maxRetries) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 429) { // Too Many Requests
+                            retries++;
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2; // Exponential backoff
+                            continue;
+                        }
+                        throw new Error(`API hatası: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 &&
+                        result.candidates[0].content && result.candidates[0].content.parts &&
+                        result.candidates[0].content.parts.length > 0) {
+                        const text = result.candidates[0].content.parts[0].text;
+                        projectIdeasOutput.innerHTML = `<pre class="whitespace-pre-wrap">${text}</pre>`;
+                    } else {
+                        projectIdeasOutput.innerHTML = '<p class="text-red-500">Üzgünüz, proje fikirleri üretilemedi. Lütfen daha farklı bir giriş deneyin.</p>';
+                    }
+                    break; // Exit loop on success
+                } catch (error) {
+                    projectIdeasOutput.innerHTML = `<p class="text-red-500">Bir hata oluştu: ${error.message}</p>`;
+                    break; // Exit loop on unrecoverable error
+                } finally {
+                    loadingIndicator.classList.add('hidden');
+                    generateIdeaBtn.disabled = false;
+                }
+            }
+            if (retries === maxRetries) {
+                projectIdeasOutput.innerHTML = '<p class="text-red-500">Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.</p>';
+            }
+        });
+
+        // --- Newsletter Subscription Functionality (Integrated with Firestore) ---
+        const newsletterEmailInput = document.getElementById('newsletterEmail');
+        const subscribeBtn = document.getElementById('subscribeBtn');
+        const newsletterModal = document.getElementById('newsletterModal');
+
+        subscribeBtn.addEventListener('click', async () => {
+            const email = newsletterEmailInput.value.trim();
+            if (!email || !email.includes('@')) {
+                alert('Lütfen geçerli bir e-posta adresi girin.');
+                return;
+            }
+
+            if (!isAuthReady || !currentUserId) {
+                console.error("Bültene abone olunamadı: Kimlik doğrulama hazır değil veya kullanıcı ID'si yok.");
+                alert("Bültene abone olunamadı. Lütfen giriş yapın veya anonim olarak devam edin.");
+                return;
+            }
+
+            try {
+                // Path: /artifacts/${appId}/public/data/newsletterSubscribers
+                await setDoc(doc(collection(db, `artifacts/${appId}/public/data/newsletterSubscribers`)), {
+                    email: email,
+                    subscribedAt: new Date(),
+                    userId: currentUserId // Associate with user, even anonymous
+                });
+                console.log(`E-posta bültenine abone olundu: ${email}`);
+                openModal('newsletterModal'); // Show confirmation modal
+                newsletterEmailInput.value = ''; // Clear input
+            } catch (error) {
+                console.error("Bültene abone olunurken hata oluştu:", error);
+                alert("Bültene abone olunurken bir hata oluştu. Lütfen tekrar deneyin.");
+            }
+        });
+
+        // --- Admin Panel Data Loading ---
+        function loadAdminPanelData() {
+            if (currentUserRole === 'admin' && isAuthReady) {
+                adminPanelSection.classList.remove('hidden'); // Show admin panel section
+                // Path: /artifacts/${appId}/public/data/newsletterSubscribers
+                const subscribersCollectionRef = collection(db, `artifacts/${appId}/public/data/newsletterSubscribers`);
+
+                onSnapshot(subscribersCollectionRef, (snapshot) => {
+                    newsletterSubscribersList.innerHTML = ''; // Clear previous list
+                    if (snapshot.empty) {
+                        newsletterSubscribersList.innerHTML = '<p class="text-[var(--color-dark-tone)] opacity-70">Henüz abone yok.</p>';
+                    } else {
+                        const ul = document.createElement('ul');
+                        ul.classList.add('list-disc', 'list-inside', 'space-y-2');
+                        snapshot.forEach((doc) => {
+                            const data = doc.data();
+                            const li = document.createElement('li');
+                            li.textContent = `${data.email} (Abone Tarihi: ${data.subscribedAt ? new Date(data.subscribedAt.seconds * 1000).toLocaleDateString() : 'Bilinmiyor'})`;
+                            ul.appendChild(li);
+                        });
+                        newsletterSubscribersList.appendChild(ul);
+                    }
+                }, (error) => {
+                    console.error("Abone listesi çekilirken hata oluştu:", error);
+                    newsletterSubscribersList.innerHTML = '<p class="text-red-500">Abone listesi yüklenirken bir hata oluştu.</p>';
+                });
+            } else {
+                adminPanelSection.classList.add('hidden'); // Ensure admin panel is hidden if not admin
+            }
+        }
+
+        // Search button functionality
+        searchBtn.addEventListener('click', () => {
+            alert('Arama fonksiyonu yakında eklenecektir!'); // Placeholder for search functionality
+        });
+
+        // --- Mobile Menu Functionality ---
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const closeMobileMenu = document.getElementById('closeMobileMenu');
+        const mobileAdminLink = document.getElementById('mobileAdminLink');
+
+        // Open mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('-translate-x-full');
+            mobileMenu.classList.add('translate-x-0');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        });
+
+        // Close mobile menu
+        function closeMobileMenuFunc() {
+            mobileMenu.classList.remove('translate-x-0');
+            mobileMenu.classList.add('-translate-x-full');
+            document.body.style.overflow = ''; // Restore scroll
+        }
+
+        closeMobileMenu.addEventListener('click', closeMobileMenuFunc);
+
+        // Close mobile menu when clicking outside
+        mobileMenu.addEventListener('click', (e) => {
+            if (e.target === mobileMenu) {
+                closeMobileMenuFunc();
+            }
+        });
+
+        // Close mobile menu when clicking on navigation links
+        mobileMenu.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', closeMobileMenuFunc);
+        });
+
+        // Update mobile admin link visibility based on user role
+        function updateMobileAdminVisibility() {
+            if (currentUserRole === 'admin') {
+                mobileAdminLink.classList.remove('hidden');
+            } else {
+                mobileAdminLink.classList.add('hidden');
+            }
+        }
+
+        // Call this function when user role is updated
+        const originalUpdateAdminPanelVisibility = updateAdminPanelVisibility;
+        updateAdminPanelVisibility = function() {
+            originalUpdateAdminPanelVisibility();
+            updateMobileAdminVisibility();
+        };
+    </script>
+</body>
+</html>
